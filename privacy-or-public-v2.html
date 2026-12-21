@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy or Public? by Sarahhh Builds</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#070b18;color:#eef2ff}
+.wrap{max-width:880px;margin:auto;padding:28px 18px 60px}
+.badge{display:inline-block;padding:6px 10px;border:1px solid #2dd4bf;border-radius:999px;color:#5eead4;font-size:13px}
+h1{font-size:clamp(34px,7vw,64px);line-height:1;margin:18px 0 10px}
+.sub{color:#b8c2e0;font-size:18px;line-height:1.55;max-width:700px}
+.card{background:#101831;border:1px solid #26335f;border-radius:22px;padding:22px;margin-top:22px;box-shadow:0 20px 60px #0008}
+.top{display:flex;justify-content:space-between;gap:12px;color:#9fb0d8;font-size:14px}
+.bar{height:10px;background:#1b274b;border-radius:99px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#a78bfa);transition:.3s}
+.scene{font-size:24px;line-height:1.35;font-weight:700;margin:18px 0}
+.q{color:#cbd5ff;margin-bottom:16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{cursor:pointer;border:1px solid #34477f;background:#16224a;color:#fff;border-radius:16px;padding:16px;text-align:left;font-size:16px;line-height:1.4}
+button:hover{border-color:#2dd4bf}button.right{background:#064e3b;border-color:#34d399}button.wrong{background:#5b1530;border-color:#fb7185}
+.why{display:none;margin-top:16px;background:#0b1228;border-left:4px solid #2dd4bf;padding:14px 16px;border-radius:10px;line-height:1.55;color:#dbe4ff}
+.next{display:none;width:100%;text-align:center;background:#2dd4bf;color:#04211c;font-weight:800;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.mini{background:#0b1228;border:1px solid #26335f;border-radius:16px;padding:16px;line-height:1.55}
+.mini b{color:#5eead4}.shield b{color:#c4b5fd}
+code{color:#fde68a;word-break:break-all}
+.small{color:#93a4cc;font-size:13px;line-height:1.6;margin-top:18px}
+@media(max-width:640px){.opts,.grid{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<span class="badge">Sarahhh Builds, BNB Privacy Hackathon, AnomaPay track, v2</span>
+<h1>Privacy or Public?</h1>
+<p class="sub">A normal onchain payment can reveal who paid, who received, how much, and when. Play 12 real life rounds. Guess what a stranger can learn, then see what a shielded payment is designed to hide.</p>
+
+<section class="card">
+<div class="top"><span id="round">Round 1 of 12</span><span id="score">Score 0</span></div>
+<div class="bar"><i id="bar" style="width:12.5%"></i></div>
+<div class="scene" id="scene"></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div class="why" id="why"></div>
+<button class="next" id="next">Next round</button>
+</section>
+
+<div class="grid">
+<div class="mini"><b>Public payment</b><br>Sender, receiver, amount and timing are visible to anyone with the transaction link. One known wallet can expose a whole payment history.</div>
+<div class="mini shield"><b>Shielded payment</b><br>The goal is to prove the payment is valid without publicly revealing sender, receiver or amount. Privacy is about choosing who needs to see what.</div>
+</div>
+
+<div class="grid"><div class="mini"><b>1. Mint</b><br>Deposit ERC-20 from a public EVM wallet into the shielded pool.</div><div class="mini shield"><b>2. Transfer, then burn</b><br>Send shielded to shielded without public sender, receiver or amount, then withdraw to an EVM wallet when needed.</div></div><p class="small">Honest scope: this is an educational game for the AnomaPay track, not a real AnomaPay transaction. Shielded flow below follows AnomaPay docs: mint deposits ERC-20 into the shielded pool, transfer moves value shielded to shielded, burn withdraws to an EVM wallet. SDK wiring needs organizer backend credentials, so no live shielded send is claimed here.</p>
+</main>
+<script>
+const R=[
+{s:"Your employer pays your monthly salary to the same wallet you use for everything.",q:"What can a coworker who knows that wallet learn?",o:["Only that a payment happened","Your salary, pay date and past payments"],a:1,w:"On a public chain, amount, sender, receiver and timing are visible. A salary wallet should not double as your public identity."},
+{s:"A creator receives sponsor payments and tips in one public wallet.",q:"What is the hidden business risk?",o:["Competitors can estimate income and sponsor pricing","Nothing, tips are always private"],a:0,w:"Public amounts reveal rate cards and revenue patterns. That weakens negotiation power."},
+{s:"You pay a supplier, then reuse the same wallet for customer refunds.",q:"What can a stranger connect?",o:["Only the refund","Your supplier cost, margin clues and customer flow"],a:1,w:"Payments form a graph. Separate public flows can be linked into a business picture."},
+{s:"A friend sends you money for a medical bill.",q:"Why can a public payment feel unsafe?",o:["The amount and timing may hint at private life events","Medical payments are blocked onchain"],a:0,w:"Privacy is not only about crime or secrets. Timing and amount can reveal sensitive context."},
+{s:"A DAO pays 40 contributors from one treasury wallet.",q:"What does public data reveal?",o:["Each contributor pay level","Only the total budget"],a:0,w:"Transparent treasuries are useful for accountability, but individual pay may need selective disclosure instead of full exposure."},
+{s:"You donate to a cause, then post the transaction link proudly.",q:"What else might people trace?",o:["Your other wallet activity","Nothing beyond that one donation"],a:0,w:"One public link can become a doorway into balances, trades and future payments."},
+{s:"A shop accepts crypto at the counter with one QR code.",q:"What can a rival shop estimate?",o:["Daily sales rhythm and busy hours","Only the shop name"],a:0,w:"A fixed receiving address can leak revenue rhythm. Businesses need privacy controls too."},
+{s:"You want an auditor to verify one payment, not your whole history.",q:"What is the better privacy model?",o:["Share everything forever","Selective disclosure for the right person and purpose"],a:1,w:"Good privacy is not hiding from everyone. It is showing the right proof to the right party, and no more."},
+{s:"You split a dinner bill and pay the organizer from your main wallet.",q:"What can the group infer later?",o:["Your balance and spending habits","Only the dinner total"],a:0,w:"Social payments link identity to a wallet. After that, every public payment becomes personal data."},
+{s:"A freelancer invoices three clients from one address.",q:"What leaks to each client?",o:["Only their own invoice","Clues about other clients and rates"],a:1,w:"One address for all income turns clients into accidental auditors of each other."},
+{s:"You receive an airdrop, then move it to an exchange.",q:"What trail is created?",o:["A public path from claim to exchange deposit","No trail if you move fast"],a:0,w:"Speed does not erase history. Public transfers stay readable later."},
+{s:"A community fund wants donors private but spending accountable.",q:"What design fits best?",o:["Publish every donor wallet","Shield donor identity, disclose spending proof selectively"],a:1,w:"Privacy and accountability can coexist when disclosure is selective and purposeful."}
+
+];
+let i=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function render(){
+ locked=false;$('why').style.display='none';$('next').style.display='none';
+ if(i>=R.length){
+  $('round').textContent='Finished';$('bar').style.width='100%';
+  $('scene').textContent='You scored '+score+' of 12.';
+  $('q').textContent=score>=10?'Sharp eye. You already think like a privacy designer.':score>=7?'Good start. The payment graph is sneakier than it looks.':'That is exactly why this game exists. Public payments reveal more than most people expect.';
+  $('opts').innerHTML='<button onclick="location.reload()">Play again</button><button>Checklist: separate salary, business and public wallets. Ask who needs to see amount, sender and receiver before you pay.</button>';
+  return;
+ }
+ const r=R[i];$('round').textContent='Round '+(i+1)+' of 12';$('score').textContent='Score '+score;
+ $('bar').style.width=((i+1)/12*100)+'%';$('scene').textContent=r.s;$('q').textContent=r.q;
+ $('opts').innerHTML='';
+ r.o.forEach((t,j)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>pick(b,j);$('opts').appendChild(b)});
+}
+function pick(b,j){
+ if(locked)return;locked=true;const r=R[i];
+ [...$('opts').children].forEach((x,k)=>x.classList.add(k===r.a?'right':'wrong'));
+ if(j===r.a)score++;
+ $('score').textContent='Score '+score;
+ $('why').textContent=(j===r.a?'Correct. ':'Not quite. ')+r.w;$('why').style.display='block';
+ $('next').textContent=i===R.length-1?'See result':'Next round';$('next').style.display='block';
+}
+$('next').onclick=()=>{i++;render()};
+render();
+</script></body></html>
